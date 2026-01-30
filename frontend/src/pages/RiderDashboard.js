@@ -73,7 +73,8 @@ const RiderDashboard = () => {
           email: data.email, 
           role: data.role 
         }));
-        navigate('/admin');
+        // Use window.location to force full reload so AdminContext picks up the new token
+        window.location.href = '/admin';
       }
     } catch (error) {
       console.error('Error logging into admin:', error);
