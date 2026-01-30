@@ -614,6 +614,7 @@ const ChatPage = () => {
                     {/* Change Background */}
                     <DropdownMenuItem 
                       onClick={() => {
+                        setMenuOpen(false);
                         const backgrounds = ['default', 'pattern2', 'solid', 'gradient'];
                         const currentIndex = backgrounds.indexOf(chatBackground);
                         const nextIndex = (currentIndex + 1) % backgrounds.length;
@@ -629,7 +630,7 @@ const ChatPage = () => {
                     
                     {/* Pin/Unpin */}
                     <DropdownMenuItem 
-                      onClick={() => handlePinConversation(activeConversation.id)}
+                      onClick={() => { setMenuOpen(false); handlePinConversation(activeConversation.id); }}
                       className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
                     >
                       {pinnedConversations.includes(activeConversation?.id) ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
@@ -638,7 +639,7 @@ const ChatPage = () => {
                     
                     {/* Archive */}
                     <DropdownMenuItem 
-                      onClick={() => handleArchiveConversation(activeConversation.id)}
+                      onClick={() => { setMenuOpen(false); handleArchiveConversation(activeConversation.id); }}
                       className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
                     >
                       <Archive className="w-4 h-4" />
@@ -649,7 +650,7 @@ const ChatPage = () => {
                     
                     {/* Clear History */}
                     <DropdownMenuItem 
-                      onClick={() => setClearHistoryDialog(true)}
+                      onClick={() => { setMenuOpen(false); setClearHistoryDialog(true); }}
                       className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -658,7 +659,7 @@ const ChatPage = () => {
                     
                     {/* Delete Conversation */}
                     <DropdownMenuItem 
-                      onClick={() => setDeleteConversationDialog(true)}
+                      onClick={() => { setMenuOpen(false); setDeleteConversationDialog(true); }}
                       className="gap-3 text-red-400 hover:text-red-300 hover:bg-[#232e3c] cursor-pointer"
                     >
                       <UserX className="w-4 h-4" />
