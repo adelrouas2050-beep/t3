@@ -68,6 +68,13 @@ const ChatPage = () => {
   const [searchInChat, setSearchInChat] = useState('');
   const [showSidebar, setShowSidebar] = useState(true);
   const [sidebarSearch, setSidebarSearch] = useState('');
+  const [showSearchInChat, setShowSearchInChat] = useState(false);
+  const [clearHistoryDialog, setClearHistoryDialog] = useState(false);
+  const [deleteConversationDialog, setDeleteConversationDialog] = useState(false);
+  const [pinnedConversations, setPinnedConversations] = useState([]);
+  const [mutedConversations, setMutedConversations] = useState([]);
+  const [archivedConversations, setArchivedConversations] = useState([]);
+  const [chatBackground, setChatBackground] = useState('default');
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
