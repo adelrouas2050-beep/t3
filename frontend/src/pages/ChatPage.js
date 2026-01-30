@@ -603,17 +603,8 @@ const ChatPage = () => {
                       onClick={() => handleMuteConversation(activeConversation.id)}
                       className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
                     >
-                      {mutedConversations.includes(activeConversation.id) ? (
-                        <>
-                          <Bell className="w-4 h-4" />
-                          {t('تشغيل الإشعارات', 'Unmute')}
-                        </>
-                      ) : (
-                        <>
-                          <BellOff className="w-4 h-4" />
-                          {t('كتم الإشعارات', 'Mute')}
-                        </>
-                      )}
+                      {mutedConversations.includes(activeConversation?.id) ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
+                      {mutedConversations.includes(activeConversation?.id) ? t('تشغيل الإشعارات', 'Unmute') : t('كتم الإشعارات', 'Mute')}
                     </DropdownMenuItem>
                     
                     <DropdownMenuSeparator className="bg-[#232e3c]" />
