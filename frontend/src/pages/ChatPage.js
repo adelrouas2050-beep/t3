@@ -514,9 +514,6 @@ const ChatPage = () => {
                     </div>
                   </div>
                 </div>
-                {conv.pinned && (
-                  <Pin className="absolute top-2 left-2 w-4 h-4 text-[#6c7883]" />
-                )}
               </div>
             ))
           )}
