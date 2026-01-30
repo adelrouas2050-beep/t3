@@ -369,7 +369,10 @@ const ChatPage = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setShowSidebar(!showSidebar)}
+                  onClick={() => {
+                    setActiveConversation(null);
+                    setShowSidebar(true);
+                  }}
                   className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-10 w-10 p-0 md:hidden"
                 >
                   <ArrowLeft className="w-5 h-5" />
