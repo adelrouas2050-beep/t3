@@ -18,12 +18,14 @@ const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const userType = new URLSearchParams(location.search).get('type') || 'rider';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
 
     try {
       const result = login(email, password, userType);
@@ -46,8 +48,17 @@ const LoginPage = () => {
             navigate('/rider');
           }
         }
+      } else {
+        // Show error message
+        setError(t(result.error, result.errorEn));
+        toast({
+          title: t('خطأ', 'Error'),
+          description: t(result.error, result.errorEn),
+          variant: 'destructive'
+        });
       }
     } catch (error) {
+      setError(t('فشل تسجيل الدخول', 'Login failed'));
       toast({
         title: t('خطأ', 'Error'),
         description: t('فشل تسجيل الدخول', 'Login failed'),

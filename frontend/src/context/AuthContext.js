@@ -36,26 +36,36 @@ export const AuthProvider = ({ children }) => {
 
   const login = (email, password, type = 'rider') => {
     // Check if admin login
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      const adminUser = {
-        id: 'admin_1',
-        name: 'مدير النظام',
-        nameEn: 'System Admin',
-        email: ADMIN_EMAIL,
-        phone: '+966500000000',
-        role: 'admin'
-      };
-      setUser(adminUser);
-      setIsAuthenticated(true);
-      setUserType('admin');
-      setIsAdmin(true);
-      localStorage.setItem('user', JSON.stringify(adminUser));
-      localStorage.setItem('userType', 'admin');
-      localStorage.setItem('isAdmin', 'true');
-      return { success: true, isAdmin: true };
+    if (email === ADMIN_EMAIL) {
+      if (password === ADMIN_PASSWORD) {
+        const adminUser = {
+          id: 'admin_1',
+          name: 'مدير النظام',
+          nameEn: 'System Admin',
+          email: ADMIN_EMAIL,
+          phone: '+966500000000',
+          role: 'admin'
+        };
+        setUser(adminUser);
+        setIsAuthenticated(true);
+        setUserType('admin');
+        setIsAdmin(true);
+        localStorage.setItem('user', JSON.stringify(adminUser));
+        localStorage.setItem('userType', 'admin');
+        localStorage.setItem('isAdmin', 'true');
+        return { success: true, isAdmin: true };
+      } else {
+        // Wrong password for admin
+        return { success: false, error: 'كلمة المرور غير صحيحة', errorEn: 'Incorrect password' };
+      }
     }
 
-    // Regular user login
+    // Regular user login - for demo, accept any email/password
+    // In real app, this would validate against backend
+    if (!email || !password) {
+      return { success: false, error: 'الرجاء إدخال البريد الإلكتروني وكلمة المرور', errorEn: 'Please enter email and password' };
+    }
+
     setUser(mockUser);
     setIsAuthenticated(true);
     setUserType(type);
