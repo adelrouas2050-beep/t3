@@ -360,7 +360,7 @@ const ChatPage = () => {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col bg-[#0e1621]">
+      <div className={`${activeConversation ? 'flex' : 'hidden md:flex'} flex-1 flex-col bg-[#0e1621]`}>
         {activeConversation ? (
           <>
             {/* Chat Header */}
