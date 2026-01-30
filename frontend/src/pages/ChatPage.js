@@ -630,17 +630,8 @@ const ChatPage = () => {
                       onClick={() => handlePinConversation(activeConversation.id)}
                       className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
                     >
-                      {pinnedConversations.includes(activeConversation.id) ? (
-                        <>
-                          <PinOff className="w-4 h-4" />
-                          {t('إلغاء التثبيت', 'Unpin')}
-                        </>
-                      ) : (
-                        <>
-                          <Pin className="w-4 h-4" />
-                          {t('تثبيت', 'Pin')}
-                        </>
-                      )}
+                      {pinnedConversations.includes(activeConversation?.id) ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
+                      {pinnedConversations.includes(activeConversation?.id) ? t('إلغاء التثبيت', 'Unpin') : t('تثبيت', 'Pin')}
                     </DropdownMenuItem>
                     
                     {/* Archive */}
