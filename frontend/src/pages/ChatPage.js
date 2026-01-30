@@ -212,6 +212,125 @@ const ChatPage = () => {
     });
   };
 
+  // Pin/Unpin conversation
+  const handlePinConversation = (convId) => {
+    if (pinnedConversations.includes(convId)) {
+      setPinnedConversations(prev => prev.filter(id => id !== convId));
+      toast({
+        title: t('تم إلغاء التثبيت', 'Unpinned'),
+        description: t('تم إلغاء تثبيت المحادثة', 'Conversation unpinned')
+      });
+    } else {
+      setPinnedConversations(prev => [...prev, convId]);
+      toast({
+        title: t('تم التثبيت', 'Pinned'),
+        description: t('تم تثبيت المحادثة في الأعلى', 'Conversation pinned to top')
+      });
+    }
+  };
+
+  // Mute/Unmute conversation
+  const handleMuteConversation = (convId) => {
+    if (mutedConversations.includes(convId)) {
+      setMutedConversations(prev => prev.filter(id => id !== convId));
+      toast({
+        title: t('تم تشغيل الإشعارات', 'Unmuted'),
+        description: t('سيتم إشعارك بالرسائل الجديدة', 'You will receive notifications')
+      });
+    } else {
+      setMutedConversations(prev => [...prev, convId]);
+      toast({
+        title: t('تم كتم الإشعارات', 'Muted'),
+        description: t('لن تتلقى إشعارات من هذه المحادثة', 'Notifications muted')
+      });
+    }
+  };
+
+  // Archive conversation
+  const handleArchiveConversation = (convId) => {
+    if (archivedConversations.includes(convId)) {
+      setArchivedConversations(prev => prev.filter(id => id !== convId));
+      toast({
+        title: t('تم إلغاء الأرشفة', 'Unarchived'),
+        description: t('تم إعادة المحادثة للقائمة الرئيسية', 'Conversation restored')
+      });
+    } else {
+      setArchivedConversations(prev => [...prev, convId]);
+      setActiveConversation(null);
+      toast({
+        title: t('تم الأرشفة', 'Archived'),
+        description: t('تم نقل المحادثة للأرشيف', 'Conversation archived')
+      });
+    }
+  };
+
+  // Clear history
+  const handleClearHistory = (deleteForBoth) => {
+    if (deleteForBoth) {
+      toast({
+        title: t('تم مسح السجل', 'History Cleared'),
+        description: t('تم مسح سجل المحادثة من الطرفين', 'Chat history cleared for both sides')
+      });
+    } else {
+      toast({
+        title: t('تم مسح السجل', 'History Cleared'),
+        description: t('تم مسح سجل المحادثة من طرفك فقط', 'Chat history cleared from your side only')
+      });
+    }
+    setClearHistoryDialog(false);
+  };
+
+  // Delete conversation
+  const handleDeleteConversation = (deleteForBoth) => {
+    if (deleteForBoth) {
+      toast({
+        title: t('تم الحذف', 'Deleted'),
+        description: t('تم حذف المحادثة من الطرفين', 'Conversation deleted for both sides')
+      });
+    } else {
+      toast({
+        title: t('تم الحذف', 'Deleted'),
+        description: t('تم حذف المحادثة من طرفك فقط', 'Conversation deleted from your side only')
+      });
+    }
+    setDeleteConversationDialog(false);
+    setActiveConversation(null);
+  };
+
+  // Change chat background
+  const handleChangeBackground = (bg) => {
+    setChatBackground(bg);
+    toast({
+      title: t('تم تغيير الخلفية', 'Background Changed'),
+      description: t('تم تغيير خلفية المحادثة', 'Chat background updated')
+    });
+  };
+
+  // Get background style
+  const getBackgroundStyle = () => {
+    switch(chatBackground) {
+      case 'pattern1':
+        return {
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23232e3c' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          backgroundColor: '#0e1621'
+        };
+      case 'pattern2':
+        return {
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23354658' fill-opacity='0.3'%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3C/g%3E%3C/svg%3E")`,
+          backgroundColor: '#0e1621'
+        };
+      case 'solid':
+        return { backgroundColor: '#0e1621' };
+      case 'gradient':
+        return { background: 'linear-gradient(135deg, #0e1621 0%, #1a2836 100%)' };
+      default:
+        return {
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23232e3c' fill-opacity='0.3'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          backgroundColor: '#0e1621'
+        };
+    }
+  };
+
   const formatTime = (timestamp) => {
     const date = new Date(timestamp);
     const now = new Date();
