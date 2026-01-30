@@ -624,38 +624,18 @@ const ChatPage = () => {
                     <DropdownMenuSeparator className="bg-[#232e3c]" />
                     
                     {/* Change Background */}
-                    <DropdownMenuSub>
-                      <DropdownMenuSubTrigger className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
-                        <Palette className="w-4 h-4" />
-                        {t('تغيير الخلفية', 'Change Background')}
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent className="bg-[#17212b] border-[#232e3c]">
-                        <DropdownMenuItem 
-                          onClick={() => handleChangeBackground('default')}
-                          className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
-                        >
-                          {t('النمط الافتراضي', 'Default Pattern')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          onClick={() => handleChangeBackground('pattern2')}
-                          className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
-                        >
-                          {t('نقاط', 'Dots')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          onClick={() => handleChangeBackground('solid')}
-                          className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
-                        >
-                          {t('لون موحد', 'Solid Color')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          onClick={() => handleChangeBackground('gradient')}
-                          className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
-                        >
-                          {t('تدرج', 'Gradient')}
-                        </DropdownMenuItem>
-                      </DropdownMenuSubContent>
-                    </DropdownMenuSub>
+                    <DropdownMenuItem 
+                      onClick={() => {
+                        const backgrounds = ['default', 'pattern2', 'solid', 'gradient'];
+                        const currentIndex = backgrounds.indexOf(chatBackground);
+                        const nextIndex = (currentIndex + 1) % backgrounds.length;
+                        handleChangeBackground(backgrounds[nextIndex]);
+                      }}
+                      className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                    >
+                      <Palette className="w-4 h-4" />
+                      {t('تغيير الخلفية', 'Change Background')}
+                    </DropdownMenuItem>
                     
                     <DropdownMenuSeparator className="bg-[#232e3c]" />
                     
