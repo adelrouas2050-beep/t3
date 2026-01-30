@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
-import { Card } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
@@ -23,14 +22,14 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useChat } from '../context/ChatContext';
-import CountrySelector from '../components/CountrySelector';
 import { 
   ArrowLeft, Send, Search, MessageCircle, User, 
-  LogOut, Languages, Clock, Check, CheckCheck,
-  UserPlus, Info, MoreVertical, Reply, Copy,
-  Trash2, Edit2, Pin, Volume2, Image as ImageIcon,
-  Paperclip, Smile, Mic, Download, Forward,
-  Bell, BellOff, CheckCircle
+  Menu, Clock, Check, CheckCheck,
+  UserPlus, MoreVertical, Reply, Copy,
+  Trash2, Edit2, Pin, Image as ImageIcon,
+  Paperclip, Smile, Mic, X, Phone, Video,
+  BellOff, Settings, Moon, Archive, Bookmark,
+  Home
 } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
@@ -58,8 +57,9 @@ const ChatPage = () => {
   const [replyingTo, setReplyingTo] = useState(null);
   const [editingMessage, setEditingMessage] = useState(null);
   const [isTyping, setIsTyping] = useState(false);
-  const [selectedMessages, setSelectedMessages] = useState([]);
   const [searchInChat, setSearchInChat] = useState('');
+  const [showSidebar, setShowSidebar] = useState(true);
+  const [sidebarSearch, setSidebarSearch] = useState('');
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
@@ -76,10 +76,8 @@ const ChatPage = () => {
     if (activeConversation) {
       markAsRead(activeConversation.id);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeConversation]);
+  }, [activeConversation, markAsRead]);
 
-  // Simulate typing indicator
   useEffect(() => {
     if (messageText) {
       setIsTyping(true);
@@ -87,11 +85,6 @@ const ChatPage = () => {
       return () => clearTimeout(timer);
     }
   }, [messageText]);
-
-  const handleLogout = () => {
-    logout();
-    navigate('/');
-  };
 
   const handleSearchUser = () => {
     if (!searchQuery.trim()) {
@@ -128,7 +121,6 @@ const ChatPage = () => {
     if (!messageText.trim() || !activeConversation) return;
 
     if (editingMessage) {
-      // Edit message logic
       toast({
         title: t('تم التعديل', 'Message Edited'),
         description: t('تم تعديل الرسالة بنجاح', 'Message edited successfully')
@@ -214,7 +206,8 @@ const ChatPage = () => {
     if (diff < 3600000) return Math.floor(diff / 60000) + t('د', 'm');
     if (diff < 86400000) return date.toLocaleTimeString(language === 'ar' ? 'ar-SA' : 'en-US', { 
       hour: '2-digit', 
-      minute: '2-digit' 
+      minute: '2-digit',
+      hour12: false
     });
     return date.toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US');
   };
@@ -228,479 +221,533 @@ const ChatPage = () => {
     return text.toLowerCase().includes(searchInChat.toLowerCase());
   });
 
+  const filteredConversations = conversations.filter(conv => {
+    if (!sidebarSearch) return true;
+    const name = language === 'ar' ? conv.otherUser.name : conv.otherUser.nameEn;
+    return name.toLowerCase().includes(sidebarSearch.toLowerCase());
+  });
+
   return (
-    <div className="h-screen flex flex-col bg-slate-50">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/rider')}
-                className="gap-2"
-              >
-                <ArrowLeft className="w-4 h-4" />
+    <div className="h-screen flex bg-[#17212b] overflow-hidden" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+      {/* Sidebar */}
+      <div className={`${showSidebar ? 'w-[320px]' : 'w-0'} bg-[#17212b] border-l border-[#232e3c] flex flex-col transition-all duration-300 overflow-hidden`}>
+        {/* Sidebar Header */}
+        <div className="h-[56px] px-3 flex items-center justify-between bg-[#17212b] border-b border-[#232e3c]">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-10 w-10 p-0">
+                <Menu className="w-5 h-5" />
               </Button>
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center">
-                <MessageCircle className="w-6 h-6 text-white" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56 bg-[#17212b] border-[#232e3c] text-white">
+              <DropdownMenuItem onClick={() => navigate('/rider')} className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                <Home className="w-5 h-5" />
+                {t('الصفحة الرئيسية', 'Home Page')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-[#232e3c]" />
+              <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                <Bookmark className="w-5 h-5" />
+                {t('الرسائل المحفوظة', 'Saved Messages')}
+              </DropdownMenuItem>
+              <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                <Archive className="w-5 h-5" />
+                {t('الأرشيف', 'Archived')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-[#232e3c]" />
+              <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                <Settings className="w-5 h-5" />
+                {t('الإعدادات', 'Settings')}
+              </DropdownMenuItem>
+              <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                <Moon className="w-5 h-5" />
+                {t('الوضع الليلي', 'Night Mode')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          
+          <div className="flex-1 mx-2">
+            <div className="relative">
+              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#6c7883]" />
+              <Input
+                placeholder={t('بحث', 'Search')}
+                value={sidebarSearch}
+                onChange={(e) => setSidebarSearch(e.target.value)}
+                className="h-[36px] pr-10 bg-[#242f3d] border-0 text-white placeholder:text-[#6c7883] rounded-full focus-visible:ring-0 focus-visible:ring-offset-0"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Conversations List */}
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
+          {filteredConversations.length === 0 ? (
+            <div className="p-8 text-center">
+              <div className="w-20 h-20 bg-[#232e3c] rounded-full flex items-center justify-center mx-auto mb-4">
+                <MessageCircle className="w-10 h-10 text-[#5288c1]" />
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-slate-900">
-                  {t('المحادثات', 'Chats')}
-                </h1>
-                {unreadCount > 0 && (
-                  <p className="text-xs text-slate-500">
-                    {unreadCount} {t('رسالة جديدة', 'new message')}
+              <p className="text-[#8b9eb0] text-sm mb-2">
+                {t('لا توجد محادثات', 'No conversations')}
+              </p>
+              <Button
+                onClick={() => setSearchDialogOpen(true)}
+                className="mt-4 bg-[#5288c1] hover:bg-[#4a7ab0] text-white"
+              >
+                <UserPlus className="w-4 h-4 ml-2" />
+                {t('بدء محادثة', 'Start Chat')}
+              </Button>
+            </div>
+          ) : (
+            filteredConversations.map((conv) => (
+              <div
+                key={conv.id}
+                onClick={() => setActiveConversation(conv)}
+                className={`px-3 py-2 cursor-pointer transition-all duration-150 ${
+                  activeConversation?.id === conv.id 
+                    ? 'bg-[#2b5278]' 
+                    : 'hover:bg-[#202b36]'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <Avatar className="w-[54px] h-[54px]">
+                      <AvatarImage src={conv.otherUser.photo} />
+                      <AvatarFallback className="bg-gradient-to-br from-[#5288c1] to-[#7a5fca] text-white text-lg font-medium">
+                        {conv.otherUser.name?.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    {conv.otherUser.status === 'online' && (
+                      <div className="absolute bottom-0 right-0 w-[14px] h-[14px] bg-[#4dcd5e] border-[3px] border-[#17212b] rounded-full" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-[2px]">
+                      <h3 className="font-semibold text-[15px] text-white truncate">
+                        {language === 'ar' ? conv.otherUser.name : conv.otherUser.nameEn}
+                      </h3>
+                      {conv.lastMessage && (
+                        <div className="flex items-center gap-1">
+                          {conv.lastMessage.senderId === 'user1' && (
+                            <CheckCheck className={`w-[18px] h-[18px] ${conv.lastMessage.read ? 'text-[#4dcd5e]' : 'text-[#6c7883]'}`} />
+                          )}
+                          <span className="text-[12px] text-[#6c7883]">
+                            {formatTime(conv.lastMessage.timestamp)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <p className="text-[14px] text-[#8b9eb0] truncate flex-1 leading-[20px]">
+                        {conv.lastMessage 
+                          ? (language === 'ar' ? conv.lastMessage.text : conv.lastMessage.textEn)
+                          : t('ابدأ المحادثة', 'Start conversation')
+                        }
+                      </p>
+                      {conv.unreadCount > 0 && (
+                        <Badge className="bg-[#5288c1] hover:bg-[#5288c1] text-white text-[12px] min-w-[22px] h-[22px] rounded-full flex items-center justify-center px-[6px] font-medium mr-1">
+                          {conv.unreadCount}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {conv.pinned && (
+                  <Pin className="absolute top-2 left-2 w-4 h-4 text-[#6c7883]" />
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col bg-[#0e1621]">
+        {activeConversation ? (
+          <>
+            {/* Chat Header */}
+            <div className="h-[56px] px-4 flex items-center justify-between bg-[#17212b] border-b border-[#232e3c]">
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowSidebar(!showSidebar)}
+                  className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-10 w-10 p-0 md:hidden"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+                <Avatar className="w-[42px] h-[42px]">
+                  <AvatarImage src={activeConversation.otherUser.photo} />
+                  <AvatarFallback className="bg-gradient-to-br from-[#5288c1] to-[#7a5fca] text-white">
+                    {activeConversation.otherUser.name?.charAt(0)}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h2 className="font-semibold text-[15px] text-white leading-tight">
+                    {language === 'ar' 
+                      ? activeConversation.otherUser.name 
+                      : activeConversation.otherUser.nameEn
+                    }
+                  </h2>
+                  <p className="text-[13px] text-[#8b9eb0] leading-tight">
+                    {isTyping ? (
+                      <span className="text-[#5288c1]">{t('يكتب...', 'typing...')}</span>
+                    ) : activeConversation.otherUser.status === 'online' 
+                      ? <span className="text-[#4dcd5e]">{t('متصل', 'online')}</span>
+                      : t('آخر ظهور منذ قليل', 'last seen recently')
+                    }
                   </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-10 w-10 p-0"
+                >
+                  <Phone className="w-5 h-5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-10 w-10 p-0"
+                >
+                  <Video className="w-5 h-5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-10 w-10 p-0"
+                >
+                  <Search className="w-5 h-5" />
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-10 w-10 p-0"
+                    >
+                      <MoreVertical className="w-5 h-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-52 bg-[#17212b] border-[#232e3c] text-white">
+                    <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                      <BellOff className="w-4 h-4" />
+                      {t('كتم الإشعارات', 'Mute notifications')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                      <Pin className="w-4 h-4" />
+                      {t('تثبيت', 'Pin')}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="bg-[#232e3c]" />
+                    <DropdownMenuItem className="gap-3 text-red-400 hover:text-red-300 hover:bg-[#232e3c] cursor-pointer">
+                      <Trash2 className="w-4 h-4" />
+                      {t('حذف المحادثة', 'Delete chat')}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+
+            {/* Messages Area */}
+            <div 
+              className="flex-1 overflow-y-auto p-4 custom-scrollbar"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23232e3c' fill-opacity='0.3'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+                backgroundColor: '#0e1621'
+              }}
+            >
+              {filteredMessages.map((msg, index) => {
+                const isOwn = msg.senderId === 'user1';
+                const showAvatar = index === 0 || filteredMessages[index - 1].senderId !== msg.senderId;
+                const isLastInGroup = index === filteredMessages.length - 1 || filteredMessages[index + 1]?.senderId !== msg.senderId;
+                
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex gap-2 mb-1 ${isOwn ? 'justify-end' : 'justify-start'} group`}
+                  >
+                    {!isOwn && showAvatar && (
+                      <Avatar className="w-[34px] h-[34px] mt-auto">
+                        <AvatarImage src={activeConversation.otherUser.photo} />
+                        <AvatarFallback className="bg-gradient-to-br from-[#5288c1] to-[#7a5fca] text-white text-sm">
+                          {activeConversation.otherUser.name?.charAt(0)}
+                        </AvatarFallback>
+                      </Avatar>
+                    )}
+                    {!isOwn && !showAvatar && <div className="w-[34px]" />}
+                    
+                    <div className={`max-w-[75%] ${isOwn ? 'items-end' : 'items-start'} flex flex-col`}>
+                      {msg.replyTo && (
+                        <div className={`text-[12px] px-3 py-2 mb-1 rounded-xl border-r-2 ${
+                          isOwn ? 'bg-[#2b5278]/50 border-[#5288c1]' : 'bg-[#182533] border-[#5288c1]'
+                        }`}>
+                          <Reply className="w-3 h-3 inline ml-1 text-[#5288c1]" />
+                          <span className="text-[#8b9eb0]">
+                            {language === 'ar' ? msg.replyTo.text : msg.replyTo.textEn}
+                          </span>
+                        </div>
+                      )}
+                      <div
+                        className={`relative px-3 py-[6px] shadow-sm ${
+                          isOwn
+                            ? `bg-[#2b5278] text-white ${isLastInGroup ? 'rounded-[18px] rounded-br-[4px]' : 'rounded-[18px]'}`
+                            : `bg-[#182533] text-white ${isLastInGroup ? 'rounded-[18px] rounded-bl-[4px]' : 'rounded-[18px]'}`
+                        }`}
+                      >
+                        <p className="text-[15px] leading-[21px] whitespace-pre-wrap break-words">
+                          {language === 'ar' ? msg.text : msg.textEn}
+                        </p>
+                        <div className={`flex items-center gap-1 mt-[2px] ${isOwn ? 'justify-end' : 'justify-start'}`}>
+                          <span className="text-[11px] text-[#8b9eb0]">
+                            {formatTime(msg.timestamp)}
+                          </span>
+                          {msg.edited && (
+                            <span className="text-[11px] text-[#6c7883]">
+                              {t('معدّلة', 'edited')}
+                            </span>
+                          )}
+                          {isOwn && (
+                            msg.read ? (
+                              <CheckCheck className="w-[16px] h-[16px] text-[#4dcd5e]" />
+                            ) : (
+                              <Check className="w-[16px] h-[16px] text-[#6c7883]" />
+                            )
+                          )}
+                        </div>
+                        
+                        {/* Message Actions */}
+                        <div className={`absolute ${isOwn ? 'left-0' : 'right-0'} -top-8 opacity-0 group-hover:opacity-100 transition-opacity z-10`}>
+                          <div className="flex gap-[2px] bg-[#17212b] shadow-lg rounded-lg p-1 border border-[#232e3c]">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
+                              onClick={() => handleReplyToMessage(msg)}
+                            >
+                              <Reply className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
+                              onClick={() => handleCopyMessage(language === 'ar' ? msg.text : msg.textEn)}
+                            >
+                              <Copy className="w-4 h-4" />
+                            </Button>
+                            {isOwn && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
+                                  onClick={() => handleEditMessage(msg)}
+                                >
+                                  <Edit2 className="w-4 h-4" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-7 w-7 p-0 text-red-400 hover:text-red-300 hover:bg-[#232e3c]"
+                                  onClick={() => handleDeleteMessage(msg.id)}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Reply Preview */}
+            {replyingTo && (
+              <div className="px-4 py-2 bg-[#17212b] border-t border-[#232e3c] flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-1 h-10 bg-[#5288c1] rounded-full" />
+                  <div>
+                    <p className="text-[13px] text-[#5288c1] font-medium">
+                      {t('الرد على رسالة', 'Reply to message')}
+                    </p>
+                    <p className="text-[14px] text-[#8b9eb0] truncate max-w-[300px]">
+                      {language === 'ar' ? replyingTo.text : replyingTo.textEn}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setReplyingTo(null)}
+                  className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-8 w-8 p-0"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+            )}
+
+            {/* Message Input */}
+            <div className="px-3 py-2 bg-[#17212b] border-t border-[#232e3c]">
+              <div className="flex items-end gap-2">
+                <div className="flex gap-1">
+                  <input
+                    type="file"
+                    ref={imageInputRef}
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-10 w-10 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
+                    onClick={() => imageInputRef.current?.click()}
+                  >
+                    <ImageIcon className="w-5 h-5" />
+                  </Button>
+                  
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-10 w-10 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Paperclip className="w-5 h-5" />
+                  </Button>
+                </div>
+                
+                <div className="flex-1 relative">
+                  <Input
+                    placeholder={t('اكتب رسالة...', 'Write a message...')}
+                    value={messageText}
+                    onChange={(e) => setMessageText(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    className="h-[44px] pr-12 bg-[#242f3d] border-0 text-white placeholder:text-[#6c7883] rounded-[22px] focus-visible:ring-0 focus-visible:ring-offset-0 text-[15px]"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="absolute left-2 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0 text-[#8b9eb0] hover:text-white hover:bg-transparent"
+                    onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                  >
+                    <Smile className="w-5 h-5" />
+                  </Button>
+                  
+                  {showEmojiPicker && (
+                    <div className="absolute bottom-14 left-0 z-50">
+                      <EmojiPicker 
+                        onEmojiClick={handleEmojiClick}
+                        width={350}
+                        height={400}
+                        theme="dark"
+                      />
+                    </div>
+                  )}
+                </div>
+                
+                {messageText.trim() ? (
+                  <Button
+                    onClick={handleSendMessage}
+                    className="bg-[#5288c1] hover:bg-[#4a7ab0] h-[44px] w-[44px] p-0 rounded-full"
+                  >
+                    <Send className="w-5 h-5" />
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={handleVoiceRecord}
+                    variant="ghost"
+                    className="h-[44px] w-[44px] p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] rounded-full"
+                  >
+                    <Mic className="w-5 h-5" />
+                  </Button>
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <Dialog open={searchDialogOpen} onOpenChange={setSearchDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button className="bg-blue-600 hover:bg-blue-700 gap-2">
-                    <UserPlus className="w-4 h-4" />
-                    <span className="hidden sm:inline">{t('بحث بالـ ID', 'Search by ID')}</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>
-                      {t('البحث عن مستخدم', 'Search User')}
-                    </DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4 mt-4">
-                    <div>
+          </>
+        ) : (
+          /* Empty State */
+          <div className="flex-1 flex items-center justify-center" style={{ backgroundColor: '#0e1621' }}>
+            <div className="text-center px-6">
+              <div className="w-[140px] h-[140px] bg-[#17212b] rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl">
+                <MessageCircle className="w-16 h-16 text-[#5288c1]" />
+              </div>
+              <h3 className="text-[22px] font-semibold text-white mb-3">
+                {t('ترانسفيرز شات', 'TransVerse Chat')}
+              </h3>
+              <p className="text-[#8b9eb0] text-[15px] max-w-[320px] mx-auto mb-6 leading-relaxed">
+                {t('ابدأ محادثة جديدة أو اختر محادثة من القائمة الجانبية', 'Start a new conversation or select one from the sidebar')}
+              </p>
+              <div className="flex gap-3 justify-center">
+                <Button
+                  onClick={() => navigate('/rider')}
+                  variant="outline"
+                  className="bg-transparent border-[#5288c1] text-[#5288c1] hover:bg-[#5288c1] hover:text-white"
+                >
+                  <Home className="w-4 h-4 ml-2" />
+                  {t('الرئيسية', 'Home')}
+                </Button>
+                <Dialog open={searchDialogOpen} onOpenChange={setSearchDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-[#5288c1] hover:bg-[#4a7ab0] text-white">
+                      <UserPlus className="w-4 h-4 ml-2" />
+                      {t('محادثة جديدة', 'New Chat')}
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="bg-[#17212b] border-[#232e3c] text-white">
+                    <DialogHeader>
+                      <DialogTitle className="text-white">
+                        {t('البحث عن مستخدم', 'Search for User')}
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 mt-4">
                       <Input
                         placeholder={t('أدخل ID المستخدم (مثال: TV12345)', 'Enter User ID (e.g., TV12345)')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleSearchUser()}
-                        className="h-12"
+                        className="h-12 bg-[#242f3d] border-0 text-white placeholder:text-[#6c7883]"
                       />
-                    </div>
-                    <Button
-                      onClick={handleSearchUser}
-                      className="w-full bg-blue-600 hover:bg-blue-700"
-                    >
-                      <Search className="w-4 h-4 mr-2" />
-                      {t('بحث', 'Search')}
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-              <CountrySelector />
-              <Button variant="ghost" size="sm" onClick={() => navigate('/rider')}>
-                <Languages className="w-4 h-4" />
-              </Button>
-              <Button variant="ghost" size="sm" onClick={handleLogout}>
-                <LogOut className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="flex-1 flex overflow-hidden max-w-7xl w-full mx-auto">
-        {/* Conversations List */}
-        <div className="w-80 bg-white border-r border-slate-200 flex flex-col">
-          <div className="p-4 border-b">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input
-                placeholder={t('بحث...', 'Search...')}
-                className="pl-10"
-              />
-            </div>
-          </div>
-          <div className="flex-1 overflow-y-auto">
-            {conversations.length === 0 ? (
-              <div className="p-8 text-center">
-                <MessageCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                <p className="text-slate-500 text-sm">
-                  {t('لا توجد محادثات', 'No conversations')}
-                </p>
-                <p className="text-slate-400 text-xs mt-2">
-                  {t('ابحث عن مستخدم بالـ ID للبدء', 'Search for user by ID to start')}
-                </p>
-              </div>
-            ) : (
-              conversations.map((conv) => (
-                <div
-                  key={conv.id}
-                  onClick={() => setActiveConversation(conv)}
-                  className={`p-4 border-b cursor-pointer hover:bg-slate-50 transition-colors relative ${
-                    activeConversation?.id === conv.id ? 'bg-blue-50 border-l-4 border-l-blue-600' : ''
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="relative">
-                      <Avatar className="w-12 h-12">
-                        <AvatarImage src={conv.otherUser.photo} />
-                        <AvatarFallback>
-                          {conv.otherUser.name?.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      {conv.otherUser.status === 'online' && (
-                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-semibold text-sm truncate">
-                          {language === 'ar' ? conv.otherUser.name : conv.otherUser.nameEn}
-                        </h3>
-                        {conv.lastMessage && (
-                          <span className="text-xs text-slate-500">
-                            {formatTime(conv.lastMessage.timestamp)}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs text-slate-600 truncate flex-1">
-                          {conv.lastMessage 
-                            ? (
-                              <>
-                                {conv.lastMessage.senderId === 'user1' && (
-                                  <CheckCheck className="w-3 h-3 inline mr-1 text-blue-600" />
-                                )}
-                                {language === 'ar' ? conv.lastMessage.text : conv.lastMessage.textEn}
-                              </>
-                            )
-                            : t('ابدأ المحادثة', 'Start conversation')
-                          }
-                        </p>
-                        {conv.unreadCount > 0 && (
-                          <Badge className="bg-blue-600 hover:bg-blue-600 text-xs ml-2">
-                            {conv.unreadCount}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  {conv.pinned && (
-                    <Pin className="absolute top-2 right-2 w-3 h-3 text-blue-600" />
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Chat Area */}
-        <div className="flex-1 flex flex-col bg-white">
-          {activeConversation ? (
-            <>
-              {/* Chat Header */}
-              <div className="p-4 border-b flex items-center justify-between bg-slate-50">
-                <div className="flex items-center gap-3">
-                  <Avatar className="w-10 h-10">
-                    <AvatarImage src={activeConversation.otherUser.photo} />
-                    <AvatarFallback>
-                      {activeConversation.otherUser.name?.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h2 className="font-semibold">
-                      {language === 'ar' 
-                        ? activeConversation.otherUser.name 
-                        : activeConversation.otherUser.nameEn
-                      }
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      {isTyping ? (
-                        <span className="text-blue-600 flex items-center gap-1">
-                          {t('يكتب...', 'typing...')}
-                          <span className="flex gap-1">
-                            <span className="w-1 h-1 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
-                            <span className="w-1 h-1 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
-                            <span className="w-1 h-1 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }} />
-                          </span>
-                        </span>
-                      ) : activeConversation.otherUser.status === 'online' 
-                        ? t('متصل الآن', 'Online now')
-                        : t('غير متصل', 'Offline')
-                      }
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <Input
-                      placeholder={t('بحث', 'Search')}
-                      value={searchInChat}
-                      onChange={(e) => setSearchInChat(e.target.value)}
-                      className="pl-10 h-9 w-48"
-                    />
-                  </div>
-                  <Badge variant="outline" className="gap-1">
-                    <User className="w-3 h-3" />
-                    {activeConversation.otherUser.userId}
-                  </Badge>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm">
-                        <MoreVertical className="w-4 h-4" />
+                      <Button
+                        onClick={handleSearchUser}
+                        className="w-full bg-[#5288c1] hover:bg-[#4a7ab0]"
+                      >
+                        <Search className="w-4 h-4 ml-2" />
+                        {t('بحث', 'Search')}
                       </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                      <DropdownMenuItem className="gap-2">
-                        <Pin className="w-4 h-4" />
-                        {t('تثبيت', 'Pin')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="gap-2">
-                        <BellOff className="w-4 h-4" />
-                        {t('كتم الإشعارات', 'Mute')}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem className="gap-2 text-red-600">
-                        <Trash2 className="w-4 h-4" />
-                        {t('حذف المحادثة', 'Delete Chat')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
-
-              {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=50&h=50&fit=crop&q=10')] bg-opacity-5">
-                {filteredMessages.map((msg, index) => {
-                  const isOwn = msg.senderId === 'user1';
-                  const showAvatar = index === 0 || filteredMessages[index - 1].senderId !== msg.senderId;
-                  
-                  return (
-                    <div
-                      key={msg.id}
-                      className={`flex gap-2 ${isOwn ? 'justify-end' : 'justify-start'} group`}
-                    >
-                      {!isOwn && showAvatar && (
-                        <Avatar className="w-8 h-8">
-                          <AvatarImage src={activeConversation.otherUser.photo} />
-                          <AvatarFallback>{activeConversation.otherUser.name?.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                      )}
-                      {!isOwn && !showAvatar && <div className="w-8" />}
-                      
-                      <div className={`max-w-[70%] ${isOwn ? 'items-end' : 'items-start'} flex flex-col`}>
-                        {msg.replyTo && (
-                          <div className={`text-xs p-2 mb-1 rounded-lg border-l-2 ${
-                            isOwn ? 'bg-blue-100 border-blue-600' : 'bg-slate-100 border-slate-400'
-                          }`}>
-                            <Reply className="w-3 h-3 inline mr-1" />
-                            {language === 'ar' ? msg.replyTo.text : msg.replyTo.textEn}
-                          </div>
-                        )}
-                        <div
-                          className={`rounded-2xl px-4 py-2 shadow-sm relative group/message ${
-                            isOwn
-                              ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white'
-                              : 'bg-white text-slate-900 border border-slate-200'
-                          }`}
-                        >
-                          <p className="text-sm whitespace-pre-wrap break-words">
-                            {language === 'ar' ? msg.text : msg.textEn}
-                          </p>
-                          {msg.edited && (
-                            <span className="text-xs opacity-70 ml-2">
-                              {t('(معدّلة)', '(edited)')}
-                            </span>
-                          )}
-                          
-                          {/* Message Actions */}
-                          <div className={`absolute ${isOwn ? 'left-2' : 'right-2'} top-0 transform -translate-y-full opacity-0 group-hover/message:opacity-100 transition-opacity`}>
-                            <div className="flex gap-1 bg-white shadow-lg rounded-lg p-1 border">
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 w-7 p-0"
-                                onClick={() => handleReplyToMessage(msg)}
-                              >
-                                <Reply className="w-3 h-3" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 w-7 p-0"
-                                onClick={() => handleCopyMessage(language === 'ar' ? msg.text : msg.textEn)}
-                              >
-                                <Copy className="w-3 h-3" />
-                              </Button>
-                              {isOwn && (
-                                <>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-7 w-7 p-0"
-                                    onClick={() => handleEditMessage(msg)}
-                                  >
-                                    <Edit2 className="w-3 h-3" />
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
-                                    onClick={() => handleDeleteMessage(msg.id)}
-                                  >
-                                    <Trash2 className="w-3 h-3" />
-                                  </Button>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                        <div className={`flex items-center gap-1 mt-1 ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                          <span className="text-xs text-slate-500">
-                            {formatTime(msg.timestamp)}
-                          </span>
-                          {isOwn && (
-                            msg.read ? (
-                              <CheckCheck className="w-3 h-3 text-blue-600" />
-                            ) : (
-                              <Check className="w-3 h-3 text-slate-400" />
-                            )
-                          )}
-                        </div>
-                      </div>
                     </div>
-                  );
-                })}
-                <div ref={messagesEndRef} />
-              </div>
-
-              {/* Reply Preview */}
-              {replyingTo && (
-                <div className="px-4 py-2 bg-blue-50 border-t border-blue-200 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Reply className="w-4 h-4 text-blue-600" />
-                    <div>
-                      <p className="text-xs text-blue-600 font-semibold">
-                        {t('الرد على', 'Replying to')}
-                      </p>
-                      <p className="text-sm text-slate-700 truncate max-w-md">
-                        {language === 'ar' ? replyingTo.text : replyingTo.textEn}
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setReplyingTo(null)}
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                </div>
-              )}
-
-              {/* Message Input */}
-              <div className="p-4 border-t bg-slate-50">
-                <div className="flex items-end gap-2">
-                  <div className="flex gap-1">
-                    <input
-                      type="file"
-                      ref={imageInputRef}
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="hidden"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-9 w-9 p-0"
-                      onClick={() => imageInputRef.current?.click()}
-                    >
-                      <ImageIcon className="w-4 h-4 text-slate-600" />
-                    </Button>
-                    
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-9 w-9 p-0"
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <Paperclip className="w-4 h-4 text-slate-600" />
-                    </Button>
-                  </div>
-                  
-                  <div className="flex-1 relative">
-                    <Input
-                      placeholder={t('اكتب رسالة...', 'Type a message...')}
-                      value={messageText}
-                      onChange={(e) => setMessageText(e.target.value)}
-                      onKeyPress={handleKeyPress}
-                      className="pr-10 h-10"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0"
-                      onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                    >
-                      <Smile className="w-4 h-4 text-slate-600" />
-                    </Button>
-                    
-                    {showEmojiPicker && (
-                      <div className="absolute bottom-12 right-0 z-50">
-                        <EmojiPicker 
-                          onEmojiClick={handleEmojiClick}
-                          width={350}
-                          height={400}
-                        />
-                      </div>
-                    )}
-                  </div>
-                  
-                  {messageText.trim() ? (
-                    <Button
-                      onClick={handleSendMessage}
-                      className="bg-blue-600 hover:bg-blue-700 h-10 w-10 p-0"
-                    >
-                      <Send className="w-4 h-4" />
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={handleVoiceRecord}
-                      variant="ghost"
-                      className="h-10 w-10 p-0"
-                    >
-                      <Mic className="w-5 h-5 text-blue-600" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-slate-50 to-white">
-              <div className="text-center">
-                <div className="w-32 h-32 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
-                  <MessageCircle className="w-16 h-16 text-blue-600" />
-                </div>
-                <h3 className="text-2xl font-bold text-slate-700 mb-2">
-                  {t('اختر محادثة', 'Select a conversation')}
-                </h3>
-                <p className="text-slate-500 mb-6">
-                  {t('أو ابحث عن مستخدم جديد بالـ ID للبدء', 'Or search for a new user by ID to start')}
-                </p>
-                <Button
-                  onClick={() => setSearchDialogOpen(true)}
-                  className="bg-blue-600 hover:bg-blue-700"
-                >
-                  <UserPlus className="w-4 h-4 mr-2" />
-                  {t('بحث عن مستخدم', 'Search for User')}
-                </Button>
+                  </DialogContent>
+                </Dialog>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
+
+      {/* Custom Scrollbar Styles */}
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #3d4d5c;
+          border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #4d5d6c;
+        }
+      `}</style>
     </div>
   );
 };
