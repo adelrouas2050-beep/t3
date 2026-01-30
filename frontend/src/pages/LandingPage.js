@@ -61,39 +61,44 @@ const LandingPage = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-slate-200 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
-                <Car className="w-6 h-6 text-white" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
+                <Car className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
+              <span className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
                 {t('ترانسفيرز', 'TransVerse')}
               </span>
             </div>
-            <div className="flex items-center gap-3">
-              <CountrySelector />
+            <div className="flex items-center gap-1 sm:gap-3">
+              <div className="hidden sm:block">
+                <CountrySelector />
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={toggleLanguage}
-                className="gap-2"
+                className="gap-1 px-2 sm:px-3 text-xs sm:text-sm"
               >
-                <Languages className="w-4 h-4" />
-                {language === 'ar' ? 'English' : 'العربية'}
+                <Languages className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">{language === 'ar' ? 'English' : 'العربية'}</span>
+                <span className="sm:hidden">{language === 'ar' ? 'EN' : 'ع'}</span>
               </Button>
               <Button
                 variant="outline"
+                size="sm"
                 onClick={() => navigate('/login')}
-                className="hover:bg-blue-50"
+                className="hover:bg-blue-50 text-xs sm:text-sm px-2 sm:px-4"
               >
-                {t('تسجيل الدخول', 'Login')}
+                {t('دخول', 'Login')}
               </Button>
               <Button
+                size="sm"
                 onClick={() => navigate('/register')}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-md"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-md text-xs sm:text-sm px-2 sm:px-4"
               >
-                {t('التسجيل', 'Sign Up')}
+                {t('تسجيل', 'Sign Up')}
               </Button>
             </div>
           </div>
