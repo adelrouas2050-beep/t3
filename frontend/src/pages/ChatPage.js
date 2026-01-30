@@ -86,7 +86,8 @@ const ChatPage = () => {
     if (activeConversation) {
       markAsRead(activeConversation.id);
     }
-  }, [activeConversation, markAsRead]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeConversation?.id]);
 
   useEffect(() => {
     if (messageText) {
