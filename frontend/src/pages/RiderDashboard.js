@@ -55,10 +55,34 @@ const RiderDashboard = () => {
     navigate('/');
   };
 
-  const handleGoToAdmin = () => {
-    localStorage.setItem('token', 'admin-token');
-    localStorage.setItem('admin', JSON.stringify({ name: 'مدير النظام', email: 'admin@transfers.com', role: 'super_admin' }));
-    navigate('/admin');
+  const handleGoToAdmin = async () => {
+    try {
+      // Login to admin panel using API
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'admin@transfers.com', password: 'admin123' })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('admin', JSON.stringify({ 
+          id: data.id,
+          name: data.name, 
+          email: data.email, 
+          role: data.role 
+        }));
+        navigate('/admin');
+      }
+    } catch (error) {
+      console.error('Error logging into admin:', error);
+      toast({
+        title: t('خطأ', 'Error'),
+        description: t('فشل الدخول للوحة التحكم', 'Failed to access admin panel'),
+        variant: 'destructive'
+      });
+    }
   };
 
   const unreadMessagesCount = getTotalUnreadCount();
