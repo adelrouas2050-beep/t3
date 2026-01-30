@@ -579,12 +579,13 @@ const ChatPage = () => {
                 >
                   <Search className="w-5 h-5" />
                 </Button>
-                <DropdownMenu>
+                <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
                       size="sm"
                       className="text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] h-10 w-10 p-0"
+                      onClick={() => setMenuOpen(!menuOpen)}
                     >
                       <MoreVertical className="w-5 h-5" />
                     </Button>
@@ -592,7 +593,7 @@ const ChatPage = () => {
                   <DropdownMenuContent align="end" className="w-56 bg-[#17212b] border-[#232e3c] text-white">
                     {/* Search */}
                     <DropdownMenuItem 
-                      onClick={() => setShowSearchInChat(true)}
+                      onClick={() => { setMenuOpen(false); setShowSearchInChat(true); }}
                       className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
                     >
                       <Search className="w-4 h-4" />
@@ -601,7 +602,7 @@ const ChatPage = () => {
                     
                     {/* Mute/Unmute */}
                     <DropdownMenuItem 
-                      onClick={() => handleMuteConversation(activeConversation.id)}
+                      onClick={() => { setMenuOpen(false); handleMuteConversation(activeConversation.id); }}
                       className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
                     >
                       {mutedConversations.includes(activeConversation?.id) ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
