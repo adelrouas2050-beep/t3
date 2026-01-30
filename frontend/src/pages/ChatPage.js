@@ -70,6 +70,7 @@ const ChatPage = () => {
   const [mutedConversations, setMutedConversations] = useState([]);
   const [archivedConversations, setArchivedConversations] = useState([]);
   const [chatBackground, setChatBackground] = useState('default');
+  const [menuOpen, setMenuOpen] = useState(false);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
