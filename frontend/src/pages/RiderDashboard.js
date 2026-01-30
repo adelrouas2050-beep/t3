@@ -129,48 +129,52 @@ const RiderDashboard = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center">
-                <Car className="w-6 h-6 text-white" />
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center">
+                <Car className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-slate-900">
+                <h1 className="text-base sm:text-xl font-bold text-slate-900">
                   {t('ترانسفيرز', 'TransVerse')}
                 </h1>
-                <p className="text-xs text-slate-500">{t('مرحباً', 'Welcome')}, {user?.name}</p>
+                <p className="text-[10px] sm:text-xs text-slate-500">{t('مرحباً', 'Welcome')}, {user?.name?.split(' ')[0] || user?.name}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 px-3 py-2 bg-blue-50 rounded-lg">
+            <div className="flex items-center gap-1 sm:gap-3">
+              <div className="hidden lg:flex items-center gap-2 px-3 py-2 bg-blue-50 rounded-lg">
                 <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                 <span className="text-sm font-semibold">{user?.points || 0}</span>
                 <span className="text-xs text-slate-600">{t('نقطة', 'points')}</span>
               </div>
               <Button
                 variant="outline"
+                size="sm"
                 onClick={() => navigate('/chat')}
-                className="gap-2 relative"
+                className="gap-1 relative px-2 sm:px-3"
               >
                 <MessageSquare className="w-4 h-4" />
                 {unreadMessagesCount > 0 && (
-                  <Badge className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-500 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                  <Badge className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-500 h-4 w-4 sm:h-5 sm:w-5 p-0 flex items-center justify-center text-[10px] sm:text-xs">
                     {unreadMessagesCount}
                   </Badge>
                 )}
-                <span className="hidden sm:inline">{t('الدردشة', 'Chat')}</span>
+                <span className="hidden md:inline">{t('الدردشة', 'Chat')}</span>
               </Button>
               <Button
                 variant="outline"
+                size="sm"
                 onClick={() => navigate('/delivery')}
-                className="gap-2"
+                className="gap-1 px-2 sm:px-3"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span className="hidden sm:inline">{t('التوصيل', 'Delivery')}</span>
+                <span className="hidden md:inline">{t('التوصيل', 'Delivery')}</span>
               </Button>
-              <CountrySelector />
-              <Button variant="ghost" size="sm" onClick={toggleLanguage}>
+              <div className="hidden sm:block">
+                <CountrySelector />
+              </div>
+              <Button variant="ghost" size="sm" onClick={toggleLanguage} className="px-2">
                 <Languages className="w-4 h-4" />
               </Button>
               
@@ -178,7 +182,7 @@ const RiderDashboard = () => {
               {isAdmin ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-2 border-amber-500 text-amber-600 hover:bg-amber-50">
+                    <Button variant="outline" size="sm" className="gap-1 border-amber-500 text-amber-600 hover:bg-amber-50 px-2 sm:px-3">
                       <Shield className="w-4 h-4" />
                       <span className="hidden sm:inline">{t('المدير', 'Admin')}</span>
                     </Button>
