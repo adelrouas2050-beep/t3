@@ -11,6 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
+  DialogDescription,
 } from '../components/ui/dialog';
 import {
   DropdownMenu,
@@ -18,6 +20,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from '../components/ui/dropdown-menu';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -29,7 +36,8 @@ import {
   Trash2, Edit2, Pin, Image as ImageIcon,
   Paperclip, Smile, Mic, X, Phone, Video,
   BellOff, Settings, Moon, Archive, Bookmark,
-  Home
+  Home, Bell, Palette, UserX, Users, ChevronLeft,
+  PinOff, Volume2, VolumeX, ImageOff
 } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
