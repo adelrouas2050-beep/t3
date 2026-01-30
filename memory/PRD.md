@@ -30,6 +30,7 @@
 ## What's Been Implemented (2026-01-30)
 ### Pages
 - `/login` - صفحة تسجيل الدخول (مع رسائل خطأ)
+- `/forgot-password` - صفحة استعادة كلمة المرور عبر الهاتف (جديد)
 - `/admin` - لوحة التحكم الرئيسية (Dashboard)
 - `/admin/users` - إدارة المستخدمين
 - `/admin/drivers` - إدارة السائقين
