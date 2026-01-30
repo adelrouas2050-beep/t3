@@ -566,32 +566,152 @@ const ChatPage = () => {
                       <MoreVertical className="w-5 h-5" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-52 bg-[#17212b] border-[#232e3c] text-white">
-                    <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
-                      <BellOff className="w-4 h-4" />
-                      {t('كتم الإشعارات', 'Mute notifications')}
+                  <DropdownMenuContent align="end" className="w-56 bg-[#17212b] border-[#232e3c] text-white">
+                    {/* Search */}
+                    <DropdownMenuItem 
+                      onClick={() => setShowSearchInChat(true)}
+                      className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                    >
+                      <Search className="w-4 h-4" />
+                      {t('بحث', 'Search')}
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
-                      <Pin className="w-4 h-4" />
-                      {t('تثبيت', 'Pin')}
+                    
+                    {/* Mute/Unmute */}
+                    <DropdownMenuItem 
+                      onClick={() => handleMuteConversation(activeConversation.id)}
+                      className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                    >
+                      {mutedConversations.includes(activeConversation.id) ? (
+                        <>
+                          <Bell className="w-4 h-4" />
+                          {t('تشغيل الإشعارات', 'Unmute')}
+                        </>
+                      ) : (
+                        <>
+                          <BellOff className="w-4 h-4" />
+                          {t('كتم الإشعارات', 'Mute')}
+                        </>
+                      )}
                     </DropdownMenuItem>
+                    
                     <DropdownMenuSeparator className="bg-[#232e3c]" />
-                    <DropdownMenuItem className="gap-3 text-red-400 hover:text-red-300 hover:bg-[#232e3c] cursor-pointer">
+                    
+                    {/* Change Background */}
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                        <Palette className="w-4 h-4" />
+                        {t('تغيير الخلفية', 'Change Background')}
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent className="bg-[#17212b] border-[#232e3c]">
+                        <DropdownMenuItem 
+                          onClick={() => handleChangeBackground('default')}
+                          className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                        >
+                          {t('النمط الافتراضي', 'Default Pattern')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => handleChangeBackground('pattern2')}
+                          className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                        >
+                          {t('نقاط', 'Dots')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => handleChangeBackground('solid')}
+                          className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                        >
+                          {t('لون موحد', 'Solid Color')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => handleChangeBackground('gradient')}
+                          className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                        >
+                          {t('تدرج', 'Gradient')}
+                        </DropdownMenuItem>
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                    
+                    <DropdownMenuSeparator className="bg-[#232e3c]" />
+                    
+                    {/* Pin/Unpin */}
+                    <DropdownMenuItem 
+                      onClick={() => handlePinConversation(activeConversation.id)}
+                      className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                    >
+                      {pinnedConversations.includes(activeConversation.id) ? (
+                        <>
+                          <PinOff className="w-4 h-4" />
+                          {t('إلغاء التثبيت', 'Unpin')}
+                        </>
+                      ) : (
+                        <>
+                          <Pin className="w-4 h-4" />
+                          {t('تثبيت', 'Pin')}
+                        </>
+                      )}
+                    </DropdownMenuItem>
+                    
+                    {/* Archive */}
+                    <DropdownMenuItem 
+                      onClick={() => handleArchiveConversation(activeConversation.id)}
+                      className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                    >
+                      <Archive className="w-4 h-4" />
+                      {t('أرشفة', 'Archive')}
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuSeparator className="bg-[#232e3c]" />
+                    
+                    {/* Clear History */}
+                    <DropdownMenuItem 
+                      onClick={() => setClearHistoryDialog(true)}
+                      className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer"
+                    >
                       <Trash2 className="w-4 h-4" />
-                      {t('حذف المحادثة', 'Delete chat')}
+                      {t('مسح السجل', 'Clear History')}
+                    </DropdownMenuItem>
+                    
+                    {/* Delete Conversation */}
+                    <DropdownMenuItem 
+                      onClick={() => setDeleteConversationDialog(true)}
+                      className="gap-3 text-red-400 hover:text-red-300 hover:bg-[#232e3c] cursor-pointer"
+                    >
+                      <UserX className="w-4 h-4" />
+                      {t('حذف المحادثة', 'Delete Chat')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             </div>
 
+            {/* Search in Chat Bar */}
+            {showSearchInChat && (
+              <div className="px-4 py-2 bg-[#17212b] border-b border-[#232e3c] flex items-center gap-3">
+                <Search className="w-5 h-5 text-[#6c7883]" />
+                <Input
+                  placeholder={t('البحث في المحادثة...', 'Search in chat...')}
+                  value={searchInChat}
+                  onChange={(e) => setSearchInChat(e.target.value)}
+                  className="flex-1 h-9 bg-[#242f3d] border-0 text-white placeholder:text-[#6c7883] rounded-lg"
+                  autoFocus
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setShowSearchInChat(false);
+                    setSearchInChat('');
+                  }}
+                  className="text-[#8b9eb0] hover:text-white h-8 w-8 p-0"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+            )}
+
             {/* Messages Area */}
             <div 
               className="flex-1 overflow-y-auto p-4 custom-scrollbar"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23232e3c' fill-opacity='0.3'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-                backgroundColor: '#0e1621'
-              }}
+              style={getBackgroundStyle()}
             >
               {filteredMessages.map((msg, index) => {
                 const isOwn = msg.senderId === 'user1';
