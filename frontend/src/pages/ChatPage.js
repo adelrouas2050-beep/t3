@@ -228,9 +228,9 @@ const ChatPage = () => {
   });
 
   return (
-    <div className="h-screen flex bg-[#17212b] overflow-hidden" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+    <div className="h-screen flex flex-col md:flex-row bg-[#17212b] overflow-hidden" dir={language === 'ar' ? 'rtl' : 'ltr'}>
       {/* Sidebar */}
-      <div className={`${showSidebar ? 'w-full md:w-[320px]' : 'w-0'} ${activeConversation ? 'hidden md:flex' : 'flex'} bg-[#17212b] border-l border-[#232e3c] flex-col transition-all duration-300 overflow-hidden`}>
+      <div className={`${!activeConversation ? 'flex' : 'hidden md:flex'} w-full md:w-[320px] bg-[#17212b] md:border-l border-[#232e3c] flex-col transition-all duration-300 overflow-hidden`}>
         {/* Sidebar Header */}
         <div className="h-[56px] px-3 flex items-center justify-between bg-[#17212b] border-b border-[#232e3c]">
           <DropdownMenu>
