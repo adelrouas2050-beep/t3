@@ -36,10 +36,15 @@ import Settings from './pages/Settings';
 
 // Protected Route for User App
 const ProtectedRoute = ({ children, requiredType }) => {
-  const { isAuthenticated, userType } = useAuth();
+  const { isAuthenticated, userType, isAdmin } = useAuth();
   
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+  
+  // Allow admin to access any route
+  if (isAdmin) {
+    return children;
   }
   
   if (requiredType && userType !== requiredType) {
