@@ -1005,6 +1005,82 @@ const ChatPage = () => {
           background: #4d5d6c;
         }
       `}</style>
+
+      {/* Clear History Dialog */}
+      <Dialog open={clearHistoryDialog} onOpenChange={setClearHistoryDialog}>
+        <DialogContent className="bg-[#17212b] border-[#232e3c] text-white max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-white text-lg">
+              {t('مسح سجل المحادثة', 'Clear Chat History')}
+            </DialogTitle>
+            <DialogDescription className="text-[#8b9eb0]">
+              {t('هل تريد مسح سجل المحادثة؟', 'Do you want to clear chat history?')}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 mt-4">
+            <Button
+              onClick={() => handleClearHistory(true)}
+              className="bg-red-500 hover:bg-red-600 text-white w-full justify-start gap-3"
+            >
+              <Users className="w-4 h-4" />
+              {t('مسح من الطرفين', 'Clear for both sides')}
+            </Button>
+            <Button
+              onClick={() => handleClearHistory(false)}
+              variant="outline"
+              className="border-[#232e3c] text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] w-full justify-start gap-3"
+            >
+              <User className="w-4 h-4" />
+              {t('مسح من طرفي فقط', 'Clear for me only')}
+            </Button>
+            <Button
+              onClick={() => setClearHistoryDialog(false)}
+              variant="ghost"
+              className="text-[#8b9eb0] hover:text-white w-full mt-2"
+            >
+              {t('إلغاء', 'Cancel')}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Conversation Dialog */}
+      <Dialog open={deleteConversationDialog} onOpenChange={setDeleteConversationDialog}>
+        <DialogContent className="bg-[#17212b] border-[#232e3c] text-white max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-white text-lg">
+              {t('حذف المحادثة', 'Delete Conversation')}
+            </DialogTitle>
+            <DialogDescription className="text-[#8b9eb0]">
+              {t('هل أنت متأكد من حذف هذه المحادثة؟', 'Are you sure you want to delete this conversation?')}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 mt-4">
+            <Button
+              onClick={() => handleDeleteConversation(true)}
+              className="bg-red-500 hover:bg-red-600 text-white w-full justify-start gap-3"
+            >
+              <Users className="w-4 h-4" />
+              {t('حذف من الطرفين', 'Delete for both sides')}
+            </Button>
+            <Button
+              onClick={() => handleDeleteConversation(false)}
+              variant="outline"
+              className="border-[#232e3c] text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] w-full justify-start gap-3"
+            >
+              <User className="w-4 h-4" />
+              {t('حذف من طرفي فقط', 'Delete for me only')}
+            </Button>
+            <Button
+              onClick={() => setDeleteConversationDialog(false)}
+              variant="ghost"
+              className="text-[#8b9eb0] hover:text-white w-full mt-2"
+            >
+              {t('إلغاء', 'Cancel')}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
