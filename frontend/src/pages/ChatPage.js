@@ -355,11 +355,26 @@ const ChatPage = () => {
     return text.toLowerCase().includes(searchInChat.toLowerCase());
   });
 
-  const filteredConversations = conversations.filter(conv => {
-    if (!sidebarSearch) return true;
-    const name = language === 'ar' ? conv.otherUser.name : conv.otherUser.nameEn;
-    return name.toLowerCase().includes(sidebarSearch.toLowerCase());
-  });
+  // Filter and sort conversations (pinned first, then archived filtered out, then by last message)
+  const filteredConversations = conversations
+    .filter(conv => {
+      // Filter out archived unless in archive view
+      if (archivedConversations.includes(conv.id)) return false;
+      if (!sidebarSearch) return true;
+      const name = language === 'ar' ? conv.otherUser.name : conv.otherUser.nameEn;
+      return name.toLowerCase().includes(sidebarSearch.toLowerCase());
+    })
+    .sort((a, b) => {
+      // Pinned conversations first
+      const aPinned = pinnedConversations.includes(a.id);
+      const bPinned = pinnedConversations.includes(b.id);
+      if (aPinned && !bPinned) return -1;
+      if (!aPinned && bPinned) return 1;
+      // Then by last message time
+      const aTime = a.lastMessage?.timestamp || 0;
+      const bTime = b.lastMessage?.timestamp || 0;
+      return new Date(bTime) - new Date(aTime);
+    });
 
   return (
     <div className="h-screen flex flex-col md:flex-row bg-[#17212b] overflow-hidden" dir={language === 'ar' ? 'rtl' : 'ltr'}>
