@@ -83,6 +83,7 @@ const AppRoutes = () => {
       {/* ============ Main App Routes (Old Project) ============ */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route 
         path="/rider" 
