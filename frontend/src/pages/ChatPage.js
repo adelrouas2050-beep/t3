@@ -470,19 +470,29 @@ const ChatPage = () => {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-[2px]">
-                      <h3 className="font-semibold text-[15px] text-white truncate">
-                        {language === 'ar' ? conv.otherUser.name : conv.otherUser.nameEn}
-                      </h3>
-                      {conv.lastMessage && (
-                        <div className="flex items-center gap-1">
-                          {conv.lastMessage.senderId === 'user1' && (
-                            <CheckCheck className={`w-[18px] h-[18px] ${conv.lastMessage.read ? 'text-[#4dcd5e]' : 'text-[#6c7883]'}`} />
-                          )}
-                          <span className="text-[12px] text-[#6c7883]">
-                            {formatTime(conv.lastMessage.timestamp)}
-                          </span>
-                        </div>
-                      )}
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-[15px] text-white truncate">
+                          {language === 'ar' ? conv.otherUser.name : conv.otherUser.nameEn}
+                        </h3>
+                        {mutedConversations.includes(conv.id) && (
+                          <VolumeX className="w-4 h-4 text-[#6c7883]" />
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {pinnedConversations.includes(conv.id) && (
+                          <Pin className="w-4 h-4 text-[#6c7883]" />
+                        )}
+                        {conv.lastMessage && (
+                          <>
+                            {conv.lastMessage.senderId === 'user1' && (
+                              <CheckCheck className={`w-[18px] h-[18px] ${conv.lastMessage.read ? 'text-[#4dcd5e]' : 'text-[#6c7883]'}`} />
+                            )}
+                            <span className="text-[12px] text-[#6c7883]">
+                              {formatTime(conv.lastMessage.timestamp)}
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
                     <div className="flex items-center justify-between">
                       <p className="text-[14px] text-[#8b9eb0] truncate flex-1 leading-[20px]">
@@ -491,8 +501,13 @@ const ChatPage = () => {
                           : t('ابدأ المحادثة', 'Start conversation')
                         }
                       </p>
-                      {conv.unreadCount > 0 && (
+                      {conv.unreadCount > 0 && !mutedConversations.includes(conv.id) && (
                         <Badge className="bg-[#5288c1] hover:bg-[#5288c1] text-white text-[12px] min-w-[22px] h-[22px] rounded-full flex items-center justify-center px-[6px] font-medium mr-1">
+                          {conv.unreadCount}
+                        </Badge>
+                      )}
+                      {conv.unreadCount > 0 && mutedConversations.includes(conv.id) && (
+                        <Badge className="bg-[#3d4d5c] hover:bg-[#3d4d5c] text-white text-[12px] min-w-[22px] h-[22px] rounded-full flex items-center justify-center px-[6px] font-medium mr-1">
                           {conv.unreadCount}
                         </Badge>
                       )}
