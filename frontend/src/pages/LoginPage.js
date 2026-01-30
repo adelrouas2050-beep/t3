@@ -137,6 +137,13 @@ const LoginPage = () => {
                 required
               />
             </div>
+            <button
+              type="button"
+              onClick={() => navigate('/forgot-password')}
+              className="text-sm text-blue-600 hover:text-blue-700"
+            >
+              {t('نسيت كلمة المرور؟', 'Forgot Password?')}
+            </button>
           </div>
 
           <Button
