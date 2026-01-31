@@ -880,44 +880,55 @@ const ChatPage = () => {
                           )}
                         </div>
                         
-                        {/* Message Actions */}
-                        <div className={`absolute ${isOwn ? 'left-0' : 'right-0'} -top-8 opacity-0 group-hover:opacity-100 transition-opacity z-10`}>
-                          <div className="flex gap-[2px] bg-[#17212b] shadow-lg rounded-lg p-1 border border-[#232e3c]">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
-                              onClick={() => handleReplyToMessage(msg)}
-                            >
-                              <Reply className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
-                              onClick={() => handleCopyMessage(language === 'ar' ? msg.text : msg.textEn)}
-                            >
-                              <Copy className="w-4 h-4" />
-                            </Button>
-                            {isOwn && (
-                              <>
+                        {/* Message Actions - Show on hover when not in selection mode */}
+                        {!selectionMode && (
+                          <div className={`absolute ${isOwn ? 'left-0' : 'right-0'} -top-8 opacity-0 group-hover:opacity-100 transition-opacity z-10`}>
+                            <div className="flex gap-[2px] bg-[#17212b] shadow-lg rounded-lg p-1 border border-[#232e3c]">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
+                                onClick={(e) => { e.stopPropagation(); handleReplyToMessage(msg); }}
+                              >
+                                <Reply className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
+                                onClick={(e) => { e.stopPropagation(); handleCopyMessage(language === 'ar' ? msg.text : msg.textEn); }}
+                              >
+                                <Copy className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
+                                onClick={(e) => { e.stopPropagation(); handleMessageLongPress(msg.id); }}
+                              >
+                                <CheckSquare className="w-4 h-4" />
+                              </Button>
+                              {isOwn && (
                                 <Button
                                   size="sm"
                                   variant="ghost"
                                   className="h-7 w-7 p-0 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c]"
-                                  onClick={() => handleEditMessage(msg)}
+                                  onClick={(e) => { e.stopPropagation(); handleEditMessage(msg); }}
                                 >
                                   <Edit2 className="w-4 h-4" />
                                 </Button>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-7 w-7 p-0 text-red-400 hover:text-red-300 hover:bg-[#232e3c]"
-                                  onClick={() => handleDeleteMessage(msg.id)}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </>
+                              )}
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 text-red-400 hover:text-red-300 hover:bg-[#232e3c]"
+                                onClick={(e) => { e.stopPropagation(); handleDeleteMessage(msg.id); }}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                             )}
                           </div>
                         </div>
