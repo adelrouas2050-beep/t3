@@ -215,7 +215,7 @@ const ChatPage = () => {
     });
   };
 
-  // Pin/Unpin conversation
+  // Pin/Unpin conversation with max limit
   const handlePinConversation = (convId) => {
     if (pinnedConversations.includes(convId)) {
       setPinnedConversations(prev => prev.filter(id => id !== convId));
@@ -224,12 +224,21 @@ const ChatPage = () => {
         description: t('تم إلغاء تثبيت المحادثة', 'Conversation unpinned')
       });
     } else {
+      if (pinnedConversations.length >= MAX_PINNED) {
+        toast({
+          title: t('حد التثبيت', 'Pin Limit'),
+          description: t(`لا يمكن تثبيت أكثر من ${MAX_PINNED} محادثات`, `Cannot pin more than ${MAX_PINNED} conversations`),
+          variant: 'destructive'
+        });
+        return;
+      }
       setPinnedConversations(prev => [...prev, convId]);
       toast({
         title: t('تم التثبيت', 'Pinned'),
         description: t('تم تثبيت المحادثة في الأعلى', 'Conversation pinned to top')
       });
     }
+    setConvActionMenu({ show: false, x: 0, y: 0, convId: null });
   };
 
   // Mute/Unmute conversation
@@ -247,6 +256,7 @@ const ChatPage = () => {
         description: t('لن تتلقى إشعارات من هذه المحادثة', 'Notifications muted')
       });
     }
+    setConvActionMenu({ show: false, x: 0, y: 0, convId: null });
   };
 
   // Archive conversation
