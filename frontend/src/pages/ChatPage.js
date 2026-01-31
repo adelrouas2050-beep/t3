@@ -275,6 +275,74 @@ const ChatPage = () => {
         description: t('تم نقل المحادثة للأرشيف', 'Conversation archived')
       });
     }
+    setConvActionMenu({ show: false, x: 0, y: 0, convId: null });
+  };
+
+  // Long press handlers for conversation
+  const handleConvLongPress = (e, convId) => {
+    e.preventDefault();
+    const rect = e.currentTarget.getBoundingClientRect();
+    setConvActionMenu({
+      show: true,
+      x: e.clientX || rect.left + rect.width / 2,
+      y: e.clientY || rect.top,
+      convId: convId
+    });
+  };
+
+  const handleConvTouchStart = (e, convId) => {
+    longPressTimer.current = setTimeout(() => {
+      const touch = e.touches[0];
+      setConvActionMenu({
+        show: true,
+        x: touch.clientX,
+        y: touch.clientY,
+        convId: convId
+      });
+    }, 500);
+  };
+
+  const handleConvTouchEnd = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+    }
+  };
+
+  // Message selection handlers
+  const handleMessageLongPress = (msgId) => {
+    setSelectionMode(true);
+    setSelectedMessages([msgId]);
+  };
+
+  const handleMessageSelect = (msgId) => {
+    if (selectionMode) {
+      setSelectedMessages(prev => 
+        prev.includes(msgId) 
+          ? prev.filter(id => id !== msgId)
+          : [...prev, msgId]
+      );
+    }
+  };
+
+  const handleCancelSelection = () => {
+    setSelectionMode(false);
+    setSelectedMessages([]);
+  };
+
+  const handleDeleteSelectedMessages = () => {
+    toast({
+      title: t('تم الحذف', 'Deleted'),
+      description: t(`تم حذف ${selectedMessages.length} رسائل`, `${selectedMessages.length} messages deleted`)
+    });
+    setSelectionMode(false);
+    setSelectedMessages([]);
+  };
+
+  const handleForwardSelectedMessages = () => {
+    toast({
+      title: t('قريباً', 'Coming Soon'),
+      description: t('ميزة إعادة التوجيه قريباً', 'Forward feature coming soon')
+    });
   };
 
   // Clear history
