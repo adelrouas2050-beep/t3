@@ -70,9 +70,16 @@ const ChatPage = () => {
   const [mutedConversations, setMutedConversations] = useState([]);
   const [archivedConversations, setArchivedConversations] = useState([]);
   const [chatBackground, setChatBackground] = useState('default');
+  // New states for selection mode
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedMessages, setSelectedMessages] = useState([]);
+  const [longPressedConv, setLongPressedConv] = useState(null);
+  const [convActionMenu, setConvActionMenu] = useState({ show: false, x: 0, y: 0, convId: null });
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
+  const longPressTimer = useRef(null);
+  const MAX_PINNED = 5;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
