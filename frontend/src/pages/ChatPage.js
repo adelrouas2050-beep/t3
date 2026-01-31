@@ -795,13 +795,43 @@ const ChatPage = () => {
                 const isOwn = msg.senderId === 'user1';
                 const showAvatar = index === 0 || filteredMessages[index - 1].senderId !== msg.senderId;
                 const isLastInGroup = index === filteredMessages.length - 1 || filteredMessages[index + 1]?.senderId !== msg.senderId;
+                const isSelected = selectedMessages.includes(msg.id);
                 
                 return (
                   <div
                     key={msg.id}
-                    className={`flex gap-2 mb-1 ${isOwn ? 'justify-end' : 'justify-start'} group`}
+                    onClick={() => selectionMode && handleMessageSelect(msg.id)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      handleMessageLongPress(msg.id);
+                    }}
+                    onTouchStart={() => {
+                      longPressTimer.current = setTimeout(() => {
+                        handleMessageLongPress(msg.id);
+                      }, 500);
+                    }}
+                    onTouchEnd={() => {
+                      if (longPressTimer.current) clearTimeout(longPressTimer.current);
+                    }}
+                    onTouchMove={() => {
+                      if (longPressTimer.current) clearTimeout(longPressTimer.current);
+                    }}
+                    className={`flex gap-2 mb-1 ${isOwn ? 'justify-end' : 'justify-start'} group ${
+                      isSelected ? 'bg-[#5288c1]/20 rounded-lg' : ''
+                    } ${selectionMode ? 'cursor-pointer' : ''}`}
                   >
-                    {!isOwn && showAvatar && (
+                    {/* Selection Checkbox */}
+                    {selectionMode && (
+                      <div className="flex items-center justify-center w-8">
+                        {isSelected ? (
+                          <CheckSquare className="w-5 h-5 text-[#5288c1]" />
+                        ) : (
+                          <Square className="w-5 h-5 text-[#6c7883]" />
+                        )}
+                      </div>
+                    )}
+                    
+                    {!isOwn && showAvatar && !selectionMode && (
                       <Avatar className="w-[34px] h-[34px] mt-auto">
                         <AvatarImage src={activeConversation.otherUser.photo} />
                         <AvatarFallback className="bg-gradient-to-br from-[#5288c1] to-[#7a5fca] text-white text-sm">
