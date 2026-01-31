@@ -134,6 +134,14 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } 
       />
+      <Route 
+        path="/profile" 
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        } 
+      />
 
       {/* ============ Admin Panel Routes (New) ============ */}
       <Route path="/admin/login" element={
