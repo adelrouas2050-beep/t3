@@ -534,12 +534,16 @@ const ChatPage = () => {
             filteredConversations.map((conv) => (
               <div
                 key={conv.id}
-                onClick={() => setActiveConversation(conv)}
-                className={`px-3 py-2 cursor-pointer transition-all duration-150 ${
+                onClick={() => !convActionMenu.show && setActiveConversation(conv)}
+                onContextMenu={(e) => handleConvLongPress(e, conv.id)}
+                onTouchStart={(e) => handleConvTouchStart(e, conv.id)}
+                onTouchEnd={handleConvTouchEnd}
+                onTouchMove={handleConvTouchEnd}
+                className={`px-3 py-2 cursor-pointer transition-all duration-150 relative ${
                   activeConversation?.id === conv.id 
                     ? 'bg-[#2b5278]' 
                     : 'hover:bg-[#202b36]'
-                }`}
+                } ${convActionMenu.convId === conv.id ? 'bg-[#202b36]' : ''}`}
               >
                 <div className="flex items-center gap-3">
                   <div className="relative">
