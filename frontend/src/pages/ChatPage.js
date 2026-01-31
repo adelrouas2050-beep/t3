@@ -32,7 +32,7 @@ import {
   Paperclip, Smile, Mic, X, Phone, Video,
   BellOff, Settings, Moon, Archive, Bookmark,
   Home, Bell, Palette, UserX, Users, ChevronLeft,
-  PinOff, Volume2, VolumeX, ImageOff
+  PinOff, Volume2, VolumeX, ImageOff, Forward, Square, CheckSquare
 } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
