@@ -1067,6 +1067,114 @@ const ChatPage = () => {
         )}
       </div>
 
+      {/* Conversation Action Menu (Context Menu) */}
+      {convActionMenu.show && (
+        <div 
+          className="fixed inset-0 z-50"
+          onClick={() => setConvActionMenu({ show: false, x: 0, y: 0, convId: null })}
+        >
+          <div 
+            className="absolute bg-[#17212b] border border-[#232e3c] rounded-lg shadow-xl py-1 min-w-[180px]"
+            style={{ 
+              top: Math.min(convActionMenu.y, window.innerHeight - 250),
+              left: Math.min(convActionMenu.x, window.innerWidth - 200)
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => handlePinConversation(convActionMenu.convId)}
+              className="w-full flex items-center gap-3 px-4 py-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] text-right"
+            >
+              {pinnedConversations.includes(convActionMenu.convId) ? (
+                <>
+                  <PinOff className="w-5 h-5" />
+                  {t('إلغاء التثبيت', 'Unpin')}
+                </>
+              ) : (
+                <>
+                  <Pin className="w-5 h-5" />
+                  {t('تثبيت', 'Pin')}
+                  {pinnedConversations.length >= MAX_PINNED && (
+                    <span className="text-xs text-[#6c7883] mr-auto">({MAX_PINNED}/{MAX_PINNED})</span>
+                  )}
+                </>
+              )}
+            </button>
+            <button
+              onClick={() => handleMuteConversation(convActionMenu.convId)}
+              className="w-full flex items-center gap-3 px-4 py-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] text-right"
+            >
+              {mutedConversations.includes(convActionMenu.convId) ? (
+                <>
+                  <Bell className="w-5 h-5" />
+                  {t('تشغيل الإشعارات', 'Unmute')}
+                </>
+              ) : (
+                <>
+                  <BellOff className="w-5 h-5" />
+                  {t('كتم الإشعارات', 'Mute')}
+                </>
+              )}
+            </button>
+            <button
+              onClick={() => handleArchiveConversation(convActionMenu.convId)}
+              className="w-full flex items-center gap-3 px-4 py-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] text-right"
+            >
+              <Archive className="w-5 h-5" />
+              {t('أرشفة', 'Archive')}
+            </button>
+            <div className="h-px bg-[#232e3c] my-1" />
+            <button
+              onClick={() => {
+                setConvActionMenu({ show: false, x: 0, y: 0, convId: null });
+                setDeleteConversationDialog(true);
+              }}
+              className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 hover:bg-[#232e3c] text-right"
+            >
+              <Trash2 className="w-5 h-5" />
+              {t('حذف', 'Delete')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Selection Mode Bar */}
+      {selectionMode && (
+        <div className="fixed bottom-0 left-0 right-0 bg-[#17212b] border-t border-[#232e3c] p-3 z-50 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCancelSelection}
+              className="text-[#8b9eb0] hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+            <span className="text-white font-medium">
+              {selectedMessages.length} {t('محدد', 'selected')}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleForwardSelectedMessages}
+              className="text-[#8b9eb0] hover:text-white"
+            >
+              <Forward className="w-5 h-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDeleteSelectedMessages}
+              className="text-red-400 hover:text-red-300"
+            >
+              <Trash2 className="w-5 h-5" />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Custom Scrollbar Styles */}
       <style>{`
         .custom-scrollbar::-webkit-scrollbar {
