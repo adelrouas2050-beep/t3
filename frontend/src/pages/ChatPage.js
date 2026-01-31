@@ -399,6 +399,10 @@ const ChatPage = () => {
                 {t('الأرشيف', 'Archived')}
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-[#232e3c]" />
+              <DropdownMenuItem onClick={() => navigate('/profile')} className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
+                <User className="w-5 h-5" />
+                {t('الملف الشخصي', 'Profile')}
+              </DropdownMenuItem>
               <DropdownMenuItem className="gap-3 text-[#8b9eb0] hover:text-white hover:bg-[#232e3c] cursor-pointer">
                 <Settings className="w-5 h-5" />
                 {t('الإعدادات', 'Settings')}
