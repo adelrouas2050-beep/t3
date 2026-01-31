@@ -839,7 +839,7 @@ const ChatPage = () => {
                         </AvatarFallback>
                       </Avatar>
                     )}
-                    {!isOwn && !showAvatar && <div className="w-[34px]" />}
+                    {!isOwn && !showAvatar && !selectionMode && <div className="w-[34px]" />}
                     
                     <div className={`max-w-[75%] ${isOwn ? 'items-end' : 'items-start'} flex flex-col`}>
                       {msg.replyTo && (
