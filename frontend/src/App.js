@@ -22,6 +22,7 @@ import DeliveryPage from './pages/DeliveryPage';
 import RestaurantDetailPage from './pages/RestaurantDetailPage';
 import CartPage from './pages/CartPage';
 import ChatPage from './pages/ChatPage';
+import ProfilePage from './pages/ProfilePage';
 
 // New Admin Panel Pages
 import { Layout } from './components/Layout';
